@@ -1,0 +1,9 @@
+.git
+.github
+.gitignore
+Dockerfile
+.dockerignore
+bin/
+docs/
+learn/
+*.md
