@@ -2,7 +2,7 @@
 
 A Kubernetes operator in Go that automates the lifecycle of containerized databases (PostgreSQL, Valkey). You declare intent with one custom resource; the controller provisions and maintains the StatefulSet, headless Service, per-pod storage, and backup CronJob underneath — idempotently, forever.
 
-> **Status: in progress.** Core reconcile loop, both engines, storage, backups, status, and tests are working. No Dockerfile/manager Deployment yet (see [Roadmap](#roadmap)).
+> **Status: in progress.** Core reconcile loop, both engines, storage, backups, status, tests, and the Docker image are working.
 
 ## Example
 
@@ -69,6 +69,7 @@ Group `databases.mini-everest.io`, version `v1alpha1`, namespaced.
 
 ```
 main.go                              manager + scheme wiring
+Dockerfile                           multi-stage build (static binary, distroless)
 api/v1alpha1/                        CRD types, scheme, generated deepcopy
 internal/controller/
   databasecluster_controller.go      Reconcile, reconcilers, status
@@ -79,6 +80,7 @@ config/rbac/role.yaml                generated ClusterRole
 config/samples/                      example DatabaseCluster
 docs/plan.md                         full plan + rationale
 docs/NOTES.md                        running bug log
+.github/workflows/build.yaml         CI: format, build, vet, test, codegen check
 ```
 
 ## Quickstart
@@ -131,20 +133,10 @@ controller-gen crd paths="./api/v1alpha1/..." output:crd:dir=config/crd/bases
 controller-gen rbac:roleName=manager-role paths="./internal/controller/..." output:artifacts:config=config/rbac
 ```
 
-## Roadmap
-
-- [x] CRD, scheme, deepcopy, CRD apply
-- [x] Reconcile → StatefulSet, headless Service, per-replica PVC
-- [x] `storageSize` wired into PVC template and mounted
-- [x] `status.readyReplicas` sync
-- [x] Pluggable engine profiles (postgres/valkey)
-- [x] Backup CronJob from `spec.backupSchedule`
-- [x] Unit + envtest tests, CI
-- [ ] Validate `storageSize` (currently `MustParse`, panics on bad input)
-- [ ] Dockerfile + manager Deployment + ServiceAccount/RoleBinding
-- [ ] Leader election, PodDisruptionBudget, Event recording
-- [ ] Helm chart
-
 ## Known gaps (intentional)
 
 No failover/primary election, no read/write split Services, no admission webhooks, no connection pooling, and the DB password is hardcoded. See `docs/plan.md` for the rationale.
+
+## License
+
+[MIT](LICENSE)
